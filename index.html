@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Job Connector</title>
+</head>
+
+<body>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #0d6efd;
+            color: white;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #ffd166;
+        }
+
+        .hero {
+            height: 90vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                url('https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200') center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .hero-content h2 {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+
+        .hero-content p {
+            font-size: 20px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #ffd166;
+            color: #000;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #ffb703;
+        }
+
+        section {
+            padding: 70px 50px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 35px;
+            color: #0d6efd;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input,
+        .search-box select {
+            padding: 12px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-box button {
+            padding: 12px 20px;
+            border: none;
+            background: #0d6efd;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .job-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .job-card h3 {
+            color: #0d6efd;
+            margin-bottom: 10px;
+        }
+
+        .job-card p {
+            margin-bottom: 10px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .category {
+            background: #0d6efd;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .job-detail {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .job-detail ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            margin: auto;
+        }
+
+        form input,
+        form textarea,
+        form select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        form button {
+            background: #0d6efd;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .about {
+            text-align: center;
+            max-width: 900px;
+            margin: auto;
+            font-size: 18px;
+        }
+
+        footer {
+            background: #111;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media(max-width:768px) {
+            header {
+                flex-direction: column;
+            }
+
+            nav {
+                margin-top: 15px;
+            }
+
+            .hero-content h2 {
+                font-size: 35px;
+            }
+        }
+    </style>
+    </head>
+
+    <body>
+
+        <header>
+            <h1>Local Job Connector</h1>
+
+            <nav>
+                <a href="#home">Home</a>
+                <a href="#jobs">Jobs</a>
+                <a href="#categories">Categories</a>
+                <a href="#post-job">Post Job</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <a href="#login">Login</a>
+            </nav>
+        </header>
+
+        <!-- HOME -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <h2>Find Your Dream Job Locally</h2>
+                <p>Connect job seekers with employers in your community.</p>
+                <a href="#jobs" class="btn">Find Jobs</a>
+            </div>
+        </section>
+
+        <!-- SEARCH JOBS -->
+        <section id="jobs">
+            <h2 class="section-title">Search Jobs</h2>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search jobs...">
+
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="IT">IT</option>
+                    <option value="Education">Education</option>
+                    <option value="Marketing">Marketing</option>
+                </select>
+
+                <button onclick="searchJobs()">Search</button>
+            </div>
+
+            <!-- FEATURED JOBS -->
+            <div class="job-container" id="jobList">
+
+                <div class="job-card" data-category="IT">
+                    <h3>Frontend Developer</h3>
+                    <p><strong>Category:</strong> IT</p>
+                    <p>Build modern websites and web apps.</p>
+                    <button class="btn">Apply</button>
+                </div>
+
+                <div class="job-card" data-category="Education">
+                    <h3>School Teacher</h3>
+                    <p><strong>Category:</strong> Education</p>
+                    <p>Teach students and improve learning.</p>
+                    <button class="btn">Apply</button>
+                </div>
+
+                <div class="job-card" data-category="Marketing">
+                    <h3>Marketing Officer</h3>
+                    <p><strong>Category:</strong> Marketing</p>
+                    <p>Promote business products and services.</p>
+                    <button class="btn">Apply</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CATEGORY -->
+        <section id="categories">
+            <h2 class="section-title">Browse Categories</h2>
+
+            <div class="category-grid">
+                <div class="category">IT</div>
+                <div class="category">Education</div>
+                <div class="category">Healthcare</div>
+                <div class="category">Marketing</div>
+                <div class="category">Engineering</div>
+                <div class="category">Finance</div>
+            </div>
+        </section>
+
+        <!-- JOB DETAIL -->
+        <section id="job-detail">
+            <h2 class="section-title">Job Detail Page</h2>
+
+            <div class="job-detail">
+                <h3>Frontend Developer</h3>
+
+                <p>
+                    We are looking for a skilled frontend developer to create
+                    responsive and user-friendly websites.
+                </p>
+
+                <h4>Requirements:</h4>
+
+                <ul>
+                    <li>Knowledge of HTML, CSS, JavaScript</li>
+                    <li>Experience with responsive design</li>
+                    <li>Good communication skills</li>
+                </ul>
+
+                <br>
+
+                <button class="btn">Apply Now</button>
+            </div>
+        </section>
+
+        <!-- POST JOB -->
+        <section id="post-job">
+            <h2 class="section-title">Post a Job</h2>
+
+            <form id="jobForm">
+
+                <input type="text" placeholder="Company Name" required>
+
+                <input type="text" placeholder="Job Title" required>
+
+                <select required>
+                    <option value="">Select Category</option>
+                    <option>IT</option>
+                    <option>Education</option>
+                    <option>Healthcare</option>
+                </select>
+
+                <textarea rows="5" placeholder="Job Description"></textarea>
+
+                <button type="submit">Publish Job</button>
+
+            </form>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about">
+            <h2 class="section-title">About Us</h2>
+
+            <div class="about">
+                <p>
+                    Local Job Connector is a professional platform designed
+                    to improve access to local employment opportunities.
+                </p>
+
+                <br>
+
+                <p>
+                    Our mission is to connect job seekers and employers
+                    quickly, easily, and professionally while supporting
+                    local community growth.
+                </p>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact">
+            <h2 class="section-title">Contact Us</h2>
+
+            <form>
+
+                <input type="text" placeholder="Your Name" required>
+
+                <input type="email" placeholder="Your Email" required>
+
+                <textarea rows="5" placeholder="Your Message"></textarea>
+
+                <button type="submit">Send Message</button>
+
+            </form>
+
+            <br>
+
+            <p style="text-align:center;">
+                Support Email: support@localjobconnector.com
+            </p>
+        </section>
+
+        <!-- LOGIN -->
+        <section id="login">
+            <h2 class="section-title">Login / Sign Up</h2>
+
+            <form>
+
+                <input type="email" placeholder="Email Address" required>
+
+                <input type="password" placeholder="Password" required>
+
+                <select>
+                    <option>Job Seeker</option>
+                    <option>Employer</option>
+                </select>
+
+                <button type="submit">Login</button>
+
+                <br><br>
+
+                <button type="submit">Create Account</button>
+
+            </form>
+        </section>
+
+        <footer>
+            <p>© 2026 Local Job Connector | All Rights Reserved</p>
+        </footer>
+
+        <script>
+            function searchJobs() {
+
+                let input = document.getElementById("searchInput").value.toLowerCase();
+
+                let category = document.getElementById("categoryFilter").value;
+
+                let jobs = document.querySelectorAll(".job-card");
+
+                jobs.forEach(job => {
+
+                    let title = job.querySelector("h3").innerText.toLowerCase();
+
+                    let jobCategory = job.getAttribute("data-category");
+
+                    let matchesSearch = title.includes(input);
+
+                    let matchesCategory =
+                        category === "all" || category === jobCategory;
+
+                    if (matchesSearch && matchesCategory) {
+                        job.style.display = "block";
+                    } else {
+                        job.style.display = "none";
+                    }
+
+                });
+            }
+
+            // Post Job Form
+            document.getElementById("jobForm").addEventListener("submit", function (e) {
+                e.preventDefault();
+                alert("Job Published Successfully!");
+            });
+        </script>
+
+    </body>
+
+</html>
